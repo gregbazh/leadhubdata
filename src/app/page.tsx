@@ -53,7 +53,8 @@ export default async function Home() {
               LEADHUB<span className="text-blue">DATA</span>
             </span>
           </Link>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-4">
+            <Link href="/local-referrals" className="hidden md:block text-sm font-bold text-blue">LA service leads</Link>
             <Link
               href="/account"
               className="hidden sm:block text-sm font-bold text-foreground/60 hover:text-blue transition-colors"

@@ -1,0 +1,112 @@
+{
+  "clipday": {
+    "label": "Mobile dog grooming · Hollywood, Larchmont & Hancock Park",
+    "groups": [
+      [
+        "Neighborhood",
+        "Hollywood · 90038",
+        "Larchmont",
+        "Hancock Park",
+        "Other nearby area"
+      ],
+      [
+        "Service",
+        "Full haircut",
+        "Bath & brush",
+        "Bath & tidy",
+        "Help me choose"
+      ],
+      [
+        "Weight",
+        "Up to 20 lb",
+        "21–40 lb",
+        "41–55 lb",
+        "Over 55 lb",
+        "Mixed sizes"
+      ],
+      [
+        "Coat",
+        "Short",
+        "Long",
+        "Curly or dense",
+        "Needs an assessment"
+      ],
+      [
+        "Van parking",
+        "Driveway",
+        "Street space",
+        "Building approval needed",
+        "Unsure"
+      ],
+      [
+        "Dogs",
+        "One",
+        "Two",
+        "Three or more"
+      ]
+    ],
+    "items": [],
+    "checks": [],
+    "pages": [
+      "home",
+      "about",
+      "haircut-or-bath",
+      "van-access",
+      "two-dog-visit"
+    ]
+  },
+  "burbank": {
+    "label": "Office chair cleaning · Burbank, CA",
+    "groups": [
+      [
+        "Upholstery",
+        "Not sure yet",
+        "Fabric",
+        "Mesh and fabric",
+        "Leather or vinyl",
+        "Mixed materials"
+      ],
+      [
+        "Work window",
+        "Flexible",
+        "Weekday daytime",
+        "After hours",
+        "Weekend"
+      ],
+      [
+        "Access",
+        "To be confirmed",
+        "Ground floor",
+        "Passenger elevator",
+        "Reserved freight elevator",
+        "Stairs only"
+      ],
+      [
+        "Seats needed again",
+        "Confirm with provider",
+        "Later the same day",
+        "Next morning",
+        "Within 48 hours",
+        "Flexible"
+      ]
+    ],
+    "items": [
+      "Desk chairs",
+      "Conference chairs",
+      "Lobby seats"
+    ],
+    "checks": [
+      "Certificate of insurance required",
+      "Limited parking or loading time",
+      "Clean in phases",
+      "Spot treatment requested"
+    ],
+    "pages": [
+      "home",
+      "about",
+      "desk-chairs",
+      "meeting-rooms",
+      "lobby-seating"
+    ]
+  }
+}

@@ -13,6 +13,7 @@ export default function SiteHeader() {
           </span>
         </Link>
         <nav className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 text-sm font-semibold text-foreground/60" aria-label="Main navigation">
+          <Link href="/local-referrals" className="text-blue">LA service leads</Link>
           <Link href="/resources" className="transition-colors hover:text-blue">Resources</Link>
           <Link href="/methodology" className="transition-colors hover:text-blue">Methodology</Link>
           <Link href="/about" className="transition-colors hover:text-blue">About</Link>

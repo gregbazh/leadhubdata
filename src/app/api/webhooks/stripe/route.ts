@@ -5,6 +5,8 @@ import { getOneTimeProductById, SUBSCRIPTION } from "@/lib/products";
 import { recordPurchase, upsertSubscription, getSql } from "@/lib/db";
 import { recordConversion } from "@/lib/ops-db";
 import Stripe from "stripe";
+import { access } from "@/lib/local-books";
+import { sites, type Site, settle } from "@/lib/local-market";
 
 export const runtime = "nodejs";
 
@@ -85,6 +87,20 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("Webhook signature verification failed:", err);
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded"
+    || event.type === "checkout.session.async_payment_failed" || event.type === "checkout.session.expired") {
+    const session = event.data.object;
+    const site = session.metadata?.localSite as Site;
+    const id = session.metadata?.localOrder;
+    if (id && sites.includes(site)) {
+      const cancelled = event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed";
+      if (cancelled || session.payment_status === "paid") {
+        await access(site, book => settle(book, id, session.id, cancelled ? "cancel" : "paid", session.amount_total, session.currency));
+      }
+      return NextResponse.json({ received: true });
+    }
   }
 
   switch (event.type) {

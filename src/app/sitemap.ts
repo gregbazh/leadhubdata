@@ -37,6 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     ...[
+      ["/local-referrals", 0.7],
       ["/resources", 0.8],
       ["/methodology", 0.8],
       ["/about", 0.6],

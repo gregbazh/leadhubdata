@@ -7,6 +7,7 @@ const groups = [
       ["Florida contractors", "/fl-contractors"],
       ["Florida food businesses", "/fl-restaurants"],
       ["Florida food trucks", "/fl-food-trucks"],
+      ["LA service leads", "/local-referrals"],
       ["Weekly subscription", "/subscribe"],
       ["My purchases", "/account"],
     ],
