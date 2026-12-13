@@ -13,6 +13,9 @@ import {
   manage,
   intake,
   mine,
+  assignedTo,
+  namedPartner,
+  outcome,
   requestPack,
   begin,
   Input,
@@ -45,6 +48,7 @@ async function catalog(user: string | null) {
         site,
         label: services[site].label,
         ...offer(b),
+        assigned: user ? assignedTo(b, user) : [],
         orders: user ? mine(b, user) : [],
       })),
     ),
@@ -128,14 +132,24 @@ export async function POST(req: Request) {
       return reply({ books });
     }
     if (!sites.includes(site)) return reply({}, 400);
-    if (d.action === "submit" || d.action === "withdraw") {
+    if (
+      d.action === "submit" ||
+      d.action === "withdraw" ||
+      d.action === "provider"
+    ) {
       if (!trusted(req, process.env["LA_" + site.toUpperCase() + "_KEY"]))
         return reply({}, 403);
+      if (d.action === "provider")
+        return reply({ partner: await access(site, namedPartner) });
       return reply(await access(site, (b) => intake(b, site, d)));
     }
     if (req.headers.get("origin") !== SITE_URL) return reply({}, 403);
     const user = await buyer();
     if (!user) return reply({ error: "Sign in first." }, 401);
+    if (d.action === "outcome") {
+      await access(site, (b) => outcome(b, d, user));
+      return reply({ ok: true });
+    }
     if (d.action === "request") {
       await access(site, (b) => requestPack(b, d, user));
       return reply({ ok: true });

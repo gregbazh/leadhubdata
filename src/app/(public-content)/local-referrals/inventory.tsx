@@ -14,6 +14,17 @@ type Item = {
   available: number;
   plans: Plan[];
   orders: Order[];
+  assigned: {
+    id: string;
+    partner: string;
+    created: number;
+    email: string;
+    details: string[];
+    basis: number;
+    outcome?: string;
+    amount?: number;
+    fee?: number;
+  }[];
 };
 const api = "/api/local-referrals";
 const money = (v: number) =>
@@ -98,9 +109,109 @@ export default function Inventory({ signedIn }: { signedIn: boolean }) {
             <h2 className="mt-2 text-2xl font-bold">
               {i.label.split(" · ")[0]}
             </h2>
+            {i.assigned?.map((l) => (
+              <div
+                key={l.id}
+                className="mt-5 space-y-3 rounded-xl bg-slate-50 p-4 text-sm"
+              >
+                <b>
+                  {l.partner} · Direct referral #{l.id.slice(0, 8)}
+                </b>
+                <p className="break-all">{l.email}</p>
+                <p>{l.details.join(" / ")}</p>
+                <p>
+                  First paid job · {l.basis / 100}% referral fee. Use this email
+                  only to respond to this request.
+                </p>
+                {l.outcome === "paid" ? (
+                  <p>
+                    Reported {money(l.amount || 0)} · Fee {money(l.fee || 0)}
+                  </p>
+                ) : l.outcome === "lost" ? (
+                  <p>Closed without a sale</p>
+                ) : (
+                  <>
+                    {l.outcome === "booked" ? (
+                      <p>Booked</p>
+                    ) : (
+                      <button
+                        disabled={busy}
+                        className={button}
+                        onClick={() =>
+                          send({
+                            action: "outcome",
+                            site: i.site,
+                            id: l.id,
+                            status: "booked",
+                          })
+                        }
+                      >
+                        Mark booked
+                      </button>
+                    )}
+                    <button
+                      disabled={busy}
+                      className="ml-3 underline"
+                      onClick={() => {
+                        if (confirm("Close this referral without a sale?"))
+                          void send({
+                            action: "outcome",
+                            site: i.site,
+                            id: l.id,
+                            status: "lost",
+                          });
+                      }}
+                    >
+                      No sale
+                    </button>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const amount = Math.round(
+                          Number(new FormData(e.currentTarget).get("amount")) *
+                            100,
+                        );
+                        if (
+                          confirm(
+                            "Confirm " +
+                              money(amount) +
+                              " collected for this request? The estimated fee is " +
+                              money(Math.round((amount * l.basis) / 10000)) +
+                              ".",
+                          )
+                        )
+                          void send({
+                            action: "outcome",
+                            site: i.site,
+                            id: l.id,
+                            status: "paid",
+                            amount,
+                          });
+                      }}
+                    >
+                      <label>
+                        First payment collected (USD)
+                        <input
+                          className="my-2 w-full rounded-lg border p-2"
+                          type="number"
+                          min="0.01"
+                          max="1000000"
+                          required
+                          step="0.01"
+                          name="amount"
+                        />
+                      </label>
+                      <button className={button} disabled={busy}>
+                        Report payment
+                      </button>
+                    </form>
+                  </>
+                )}
+              </div>
+            ))}
             {!i.available ? (
               <p className="mt-6 text-slate-500">
-                No introductions available right now.
+                No introductions available for purchase right now.
               </p>
             ) : (
               <>

@@ -23,6 +23,12 @@ type Lead = {
     | "closed"
     | "assigned";
   partner?: string;
+  recipient?: string;
+  basis?: number;
+  outcome?: "lost" | "booked" | "paid";
+  amount?: number;
+  fee?: number;
+  reported?: number;
   approved?: number;
   order?: string;
 };
@@ -53,6 +59,7 @@ export type Book = {
   leads: Lead[];
   orders: Order[];
   route: string;
+  connection?: { id: string; email: string; basis: number };
 };
 export const empty = (): Book => ({
   plans: [],
@@ -236,13 +243,19 @@ export function intake(b: Book, s: Site, d: Input) {
       ? d.source
       : "Direct";
   const consent = d.market === true;
-  const state = b.route
-    ? "assigned"
-    : !consent
-      ? "private"
-      : b.auto && b.plans.length
-        ? "listed"
-        : "review";
+  if (d.permission)
+    need(
+      b.connection && b.connection.id === d.permission,
+      "Our partner changed. Refresh to review the new name before sending.",
+    );
+  const state =
+    b.route && (!b.connection || d.permission)
+      ? "assigned"
+      : !consent
+        ? "private"
+        : b.auto && b.plans.length
+          ? "listed"
+          : "review";
   b.leads.unshift({
     id: randomUUID(),
     created: Date.now(),
@@ -253,9 +266,78 @@ export function intake(b: Book, s: Site, d: Input) {
     page,
     consent,
     state,
-    partner: b.route || undefined,
+    partner: state === "assigned" ? b.route : undefined,
   });
+  if (d.permission) introduce(b, b.leads[0]);
   return { ok: true };
+}
+export function namedPartner(b: Book) {
+  return b.route && b.connection
+    ? { company: b.route, id: b.connection.id }
+    : null;
+}
+export function assignedTo(b: Book, email: string) {
+  return b.leads
+    .filter(
+      (l) =>
+        l.state === "delivered" &&
+        l.recipient === email &&
+        l.approved &&
+        l.email &&
+        !l.order,
+    )
+    .map((l) => ({
+      id: l.id,
+      email: l.email,
+      details: l.details,
+      partner: l.partner,
+      created: l.created,
+      basis: l.basis,
+      outcome: l.outcome,
+      amount: l.amount,
+      fee: l.fee,
+    }));
+}
+export function outcome(b: Book, d: Input, email: string) {
+  const l = b.leads.find(
+    (l) =>
+      l.id === d.id &&
+      l.state === "delivered" &&
+      l.recipient === email &&
+      l.approved &&
+      l.email &&
+      !l.order,
+  );
+  need(
+    l && l.outcome !== "paid" && l.outcome !== "lost" && l.basis !== undefined,
+    "This referral is unavailable or closed.",
+  );
+  need(d.status === "paid" || d.status === "lost" || d.status === "booked");
+  if (d.status === "paid") {
+    need(
+      typeof d.amount === "number" &&
+        Number.isSafeInteger(d.amount) &&
+        d.amount > 0 &&
+        d.amount <= 100000000,
+      "Enter the amount received.",
+    );
+    l.amount = d.amount;
+    l.fee = Math.round((d.amount * l.basis) / 10000);
+  }
+  l.outcome = d.status;
+  l.reported = Date.now();
+}
+function introduce(b: Book, l: Lead) {
+  need(
+    b.route &&
+      b.connection &&
+      b.route === l.partner &&
+      b.connection.email !== l.email,
+  );
+  l.recipient = b.connection.email;
+  l.approved = Date.now();
+  l.basis = b.connection.basis;
+  l.state = "delivered";
 }
 export function manage(b: Book, d: Input) {
   if (d.action === "prices") {
@@ -308,6 +390,40 @@ export function manage(b: Book, d: Input) {
   }
   if (d.action === "partner") {
     b.route = d.company ? clean(d.company) : "";
+    delete b.connection;
+    if (d.email) {
+      need(
+        b.route &&
+          d.verified === true &&
+          typeof d.email === "string" &&
+          d.email.length <= 200 &&
+          /^[^\s@<>,?&]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(d.email),
+        "Confirm the provider, business name and account email.",
+      );
+      need(
+        typeof d.basis === "number" &&
+          Number.isInteger(d.basis) &&
+          d.basis >= 0 &&
+          d.basis <= 10000,
+        "Set the agreed first-job rate from 0 to 100%.",
+      );
+      b.connection = {
+        id: randomUUID(),
+        email: d.email.trim().toLowerCase(),
+        basis: d.basis,
+      };
+    }
+    return;
+  }
+  if (d.action === "introduce") {
+    const l = b.leads.find((l) => l.id === d.id && l.state === "assigned");
+    need(
+      l &&
+        d.permission === true &&
+        b.connection &&
+        d.connection === b.connection.id,
+    );
+    introduce(b, l);
     return;
   }
   if (["hold", "assign", "close", "release"].includes(String(d.action))) {

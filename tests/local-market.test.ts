@@ -90,3 +90,56 @@ assert.equal(mine(b, buyer)[0].contacts.length, 0);
 console.log(
   "Passed opt-in, single and pack prices, holds, authorization, settlement, withdrawal and expiry checks.",
 );
+
+import { assignedTo, namedPartner, outcome } from "../src/lib/local-market";
+const routed = empty();
+const partner = "provider@example.com";
+const route = {
+  action: "partner",
+  company: "Test operator",
+  email: partner,
+  basis: 1250,
+  verified: true,
+};
+manage(routed, route);
+const request = {
+  action: "submit",
+  contact: true,
+  receipt: "f".repeat(64),
+  choices: [0, 1, 0, 0, 0, 0],
+  counts: [],
+  checks: [],
+  email: "client@example.com",
+  market: true,
+};
+intake(routed, "clipday", request);
+assert.equal(routed.leads[0].state, "review");
+assert.equal(assignedTo(routed, partner).length, 0);
+const permission = namedPartner(routed)?.id;
+assert.throws(() =>
+  intake(routed, "clipday", {
+    ...request,
+    email: "consent@example.com",
+    receipt: "e".repeat(64),
+    permission: "stale",
+  }),
+);
+intake(routed, "clipday", {
+  ...request,
+  email: "consent@example.com",
+  receipt: "e".repeat(64),
+  permission,
+});
+const assigned = assignedTo(routed, partner);
+assert.equal(assigned.length, 1);
+assert.equal(assignedTo(routed, "different@example.com").length, 0);
+assert.equal(offer(routed).available, 0);
+manage(routed, { ...route, basis: 2000 });
+const report = { status: "paid", amount: 12000, id: assigned[0].id };
+assert.throws(() => outcome(routed, report, "different@example.com"));
+outcome(routed, report, partner);
+assert.equal(assignedTo(routed, partner)[0].fee, 1500);
+assert.throws(() => outcome(routed, report, partner));
+console.log(
+  "Passed named approval, stale routes, partner isolation and fee snapshots.",
+);
