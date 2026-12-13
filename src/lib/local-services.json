@@ -52,7 +52,12 @@
       "about",
       "haircut-or-bath",
       "van-access",
-      "two-dog-visit"
+      "two-dog-visit",
+      "bath-and-brush",
+      "bath-and-tidy",
+      "contact",
+      "mobile-dog-grooming-prices",
+      "mobile-dog-haircuts"
     ]
   },
   "burbank": {
@@ -106,7 +111,10 @@
       "about",
       "desk-chairs",
       "meeting-rooms",
-      "lobby-seating"
+      "lobby-seating",
+      "bulk-office-chair-cleaning",
+      "contact",
+      "office-chair-cleaning-cost"
     ]
   }
 }
